@@ -1,5 +1,5 @@
 import { User } from "../interfaces/user/user";
-import { MAXCOUNTRY, MAXEMAIL } from "../interfaces/user/user.constants";
+import { MAXEMAIL } from "../interfaces/user/user.constants";
 
 export function isValidUser(user: User): boolean {
     if (!user || !user.email || !user.country) {
@@ -8,7 +8,5 @@ export function isValidUser(user: User): boolean {
 
     const email: string = user.email.trim().replace(/\s+/g, " ");
 
-    // Aqui s'hauria de posar que validi el country per id
-
-    return email.length <= MAXEMAIL;
+    return email.length > 0 && email.length <= MAXEMAIL;
 }

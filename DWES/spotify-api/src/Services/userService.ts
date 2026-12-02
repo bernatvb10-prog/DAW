@@ -1,67 +1,115 @@
-import { randomUUID } from "crypto";
+import { ConnectionPool, IResult } from "mssql";
+import sql from "mssql";
+import { getConnection } from "../config/database";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
+import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
 import { ErrorService } from "../interfaces/error/errorService";
 import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
-import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
-import { UserBD } from "../interfaces/user/userBD";
-import { users } from "../data/user/user";
 import { User } from "../interfaces/user/user";
+import { UserBD } from "../interfaces/user/userBD";
 import { isValidUser } from "../validators/user.validator";
 
-export function getAllUsers(): UserBD[] {
-    return users;
+async function getCountryId(country: string): Promise<string | undefined> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("country", sql.NVarChar, country.trim());
+
+    const queryText: string = `SELECT id FROM Country
+        WHERE name = @country OR id = TRY_CONVERT(uniqueidentifier, @country)`;
+    const result: IResult<{ id: string }> = await request.query(queryText);
+    return result.recordset[0]?.id;
 }
 
-export function getUserById(idUser: string): UserBD | undefined {
-    return users.find((u: UserBD) => { return u.id === idUser });
+export async function getAllUsers(): Promise<UserBD[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+
+    const queryText: string = `SELECT u.id, u.email, c.name AS country
+        FROM [User] u
+        INNER JOIN Country c ON u.country_id = c.id`;
+    const result: IResult<UserBD> = await request.query(queryText);
+    return result.recordset;
 }
 
-export function createUser(user: User): CreateSuccessService | ErrorService {
+export async function getUserById(idUser: string): Promise<UserBD | undefined> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("id", sql.UniqueIdentifier, idUser);
 
+    const queryText: string = `SELECT u.id, u.email, c.name AS country
+        FROM [User] u
+        INNER JOIN Country c ON u.country_id = c.id
+        WHERE u.id = @id`;
+    const result: IResult<UserBD> = await request.query(queryText);
+    return result.recordset[0];
+}
+
+export async function createUser(user: User): Promise<CreateSuccessService | ErrorService> {
     if (!isValidUser(user)) {
         return { success: false, code: 400, message: "Invalid data" };
     }
 
-    const idUser: string = randomUUID()
+    const countryId: string | undefined = await getCountryId(user.country);
+    if (!countryId) {
+        return { success: false, code: 400, message: "Invalid data" };
+    }
 
-    const userRecord: UserBD = {
-        id: idUser,
-        email: user.email.trim().replace(/\s+/g, " "),
-        country: user.country,
-    };
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const email: string = user.email.trim().replace(/\s+/g, " ");
+    request.input("email", sql.NVarChar, email);
+    request.input("country_id", sql.UniqueIdentifier, countryId);
 
-    return { success: true, code: 201, data: 1 };
+    const queryText: string = `INSERT INTO [User](email, country_id)
+        VALUES(@email, @country_id)`;
+    const result: IResult<number> = await request.query(queryText);
+
+    return { success: true, code: 201, data: result.rowsAffected[0] };
 }
 
-export function putUserById(user: User, idUser: string): UpdateSuccessService<UserBD> | ErrorService {
-
-
+export async function putUserById(
+    user: User,
+    idUser: string
+): Promise<UpdateSuccessService<UserBD> | ErrorService> {
     if (!isValidUser(user)) {
         return { success: false, code: 400, message: "Invalid data" };
     }
 
-    const index: number = users.findIndex((u: UserBD) => { return u.id === idUser; });
-    if (index === -1) {
+    const countryId: string | undefined = await getCountryId(user.country);
+    if (!countryId) {
+        return { success: false, code: 400, message: "Invalid data" };
+    }
+
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const email: string = user.email.trim().replace(/\s+/g, " ");
+    request.input("email", sql.NVarChar, email);
+    request.input("country_id", sql.UniqueIdentifier, countryId);
+    request.input("id", sql.UniqueIdentifier, idUser);
+
+    const queryText: string = `UPDATE [User]
+        SET email = @email, country_id = @country_id
+        WHERE id = @id`;
+    const result: IResult<number> = await request.query(queryText);
+
+    if (result.rowsAffected[0] === 0) {
         return { success: false, code: 404, message: "User not found" };
     }
 
-    const updatedUser: UserBD = {
-        id: idUser,
-        email: user.email.trim().replace(/\s+/g, " "),
-        country: user.country,
-    };
-
-    return { success: true, code: 200, data: 1 };
+    return { success: true, code: 200, data: result.rowsAffected[0] };
 }
 
+export async function deleteUser(idUser: string): Promise<DeleteSuccessService | ErrorService> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("id", sql.UniqueIdentifier, idUser);
 
-export function deleteUser(idUser: string): DeleteSuccessService | ErrorService {
+    const queryText: string = `DELETE FROM [User] WHERE id = @id`;
+    const result: IResult<number> = await request.query(queryText);
 
-    const trackIndex: number = users.findIndex((user: UserBD) => user.id === idUser);
-
-    if (trackIndex === -1) {
+    if (result.rowsAffected[0] === 0) {
         return { success: false, code: 404, message: "User not found" };
     }
 
-    return { success: true, code: 204};
+    return { success: true, code: 204 };
 }
