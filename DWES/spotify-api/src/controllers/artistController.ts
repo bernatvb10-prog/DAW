@@ -2,7 +2,6 @@ import { Response, Request } from "express";
 import { createArtist, deleteArtist, getAllArtists, getArtistById, updateArtist } from "../Services/artistService";
 import { ArtistBD } from "../interfaces/artist/artistBD";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
-import { artists } from "../data/artist/artist";
 import { ErrorService } from "../interfaces/error/errorService";
 import { UpdateSuccessService } from "../interfaces/error/updateSuccessService";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
@@ -45,8 +44,8 @@ export async function updateArtistController(req: Request, res: Response): Promi
     return res.status(result.code).json(result);
 }
 
-export function deleteArtistController(req: Request, res: Response): Response {
-    const result: DeleteSuccessService | ErrorService = deleteArtist(req.params.id as string);
+export async function deleteArtistController(req: Request, res: Response): Promise<Response> {
+    const result: DeleteSuccessService | ErrorService = await deleteArtist(req.params.id as string);
 
     if (!result.success) {
         const errorResult = result as ErrorService;

@@ -1,5 +1,3 @@
-import { randomUUID } from "crypto";
-import { artists } from "../data/artist/artist";
 import { Artist } from "../interfaces/artist/artist";
 import { ArtistBD } from "../interfaces/artist/artistBD";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
@@ -108,11 +106,15 @@ export async function updateArtist(artist: Artist, idArtist: string): Promise<Up
 }
 
 
-export function deleteArtist(idArtist: string): DeleteSuccessService | ErrorService {
+export async function deleteArtist(idArtist: string): Promise<DeleteSuccessService | ErrorService> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("id", sql.UniqueIdentifier, idArtist);
 
-    const trackIndex: number = artists.findIndex((artist: ArtistBD) => artist.id === idArtist);
+    const queryText: string = `DELETE FROM Artist WHERE id = @id`;
+    const result: IResult<number> = await request.query(queryText);
 
-    if (trackIndex === -1) {
+    if (result.rowsAffected[0] === 0) {
         return { success: false, code: 404, message: "Artist not found" };
     }
 
