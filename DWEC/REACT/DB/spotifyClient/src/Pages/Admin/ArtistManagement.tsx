@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import type { GETArtist } from "../../APIManagement/Artists/Interfaces/Artists";
 import type { ArtistCreate } from "../../APIManagement/Artists/Interfaces/ArtistCreate";
 import { PostArtist } from "../../APIManagement/Artists/PostArtist";
+import { PutArtist } from "../../APIManagement/Artists/PutArtist";
 import { ENV } from "../../Config/env";
 import AddArtistForm from "../../Components/Artists/AddArtistForm";
+import type { ArtistFormState } from "./Types/ArtistFormState";
 
 const ArtistManagement = () => {
     const [artists, setArtists] = useState<GETArtist[]>([]);
-    const [addingArtist, setAddingArtist] = useState(false);
+    const [artistForm, setArtistForm] = useState<ArtistFormState>({ mode: "none" });
 
     async function carregarDadesArtist() {
         const resposta: Response = await fetch(`${ENV.API_BASE_URL}/artists`);
@@ -22,7 +24,17 @@ const ArtistManagement = () => {
     async function saveArtist(artist: ArtistCreate) {
         await PostArtist(artist);
         await carregarDadesArtist();
-        setAddingArtist(false);
+        setArtistForm({ mode: "none" });
+    }
+
+    async function updateArtist(artist: ArtistCreate) {
+        if (artistForm.mode !== "edit") {
+            return;
+        }
+
+        await PutArtist(artist, artistForm.artist.id);
+        await carregarDadesArtist();
+        setArtistForm({ mode: "none" });
     }
 
     return (
@@ -38,6 +50,14 @@ const ArtistManagement = () => {
                                     {artists.map((artist) => (
                                         <tr key={artist.id}>
                                             <td>{artist.name}</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setArtistForm({ mode: "edit", artist })}
+                                                >
+                                                    Edit
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -47,11 +67,20 @@ const ArtistManagement = () => {
                     </section>
                 </aside>
             </main>
-            {addingArtist
-                ? <AddArtistForm submit={saveArtist} />
-                : <button className="add-song-button" onClick={() => setAddingArtist(true)}>
-                    Afegir
-                </button>
+            {artistForm.mode === "new" ?
+                <AddArtistForm key="new" submit={saveArtist} />
+                : artistForm.mode === "edit" ?
+                    <AddArtistForm
+                        key={artistForm.artist.id}
+                        artist={artistForm.artist}
+                        submit={updateArtist}
+                    />
+                    : <button
+                        className="add-song-button"
+                        onClick={() => setArtistForm({ mode: "new" })}
+                    >
+                        Afegir
+                    </button>
             }
         </>
     );
