@@ -8,9 +8,10 @@ interface GETCountry {
     nom: string;
 }
 
-const AddArtistForm = ({ submit }: AddArtistFormProps) => {
+const AddArtistForm = ({ artist: currentArtist, submit }: AddArtistFormProps) => {
     const [countries, setCountries] = useState<GETCountry[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [selectedCountry, setSelectedCountry] = useState(currentArtist?.country_id ?? "");
 
     useEffect(() => {
         async function carregarCountries() {
@@ -51,24 +52,40 @@ const AddArtistForm = ({ submit }: AddArtistFormProps) => {
 
     return (
         <>
-            <h1>Afegir artista</h1>
+            <h1>{currentArtist ? "Editar artista" : "Afegir artista"}</h1>
             <form onSubmit={handleSubmit}>
                 <p>
                     <label>
                         Nom artístic:
-                        <input type="text" name="artistName" required />
+                        <input
+                            type="text"
+                            name="artistName"
+                            defaultValue={currentArtist?.pseudonym ?? ""}
+                            required
+                        />
                     </label>
                 </p>
                 <p>
                     <label>
                         Nom real:
-                        <input type="text" name="realName" required />
+                        <input
+                            type="text"
+                            name="realName"
+                            defaultValue={currentArtist?.name}
+                            required
+                        />
                     </label>
                 </p>
                 <p>
                     <label>
                         País:
-                        <select name="country" required disabled={countries.length === 0}>
+                        <select
+                            name="country"
+                            value={selectedCountry}
+                            onChange={(event) => setSelectedCountry(event.target.value)}
+                            required
+                            disabled={countries.length === 0}
+                        >
                             <option value="">Selecciona un país</option>
                             {countries.map((country) => (
                                 <option key={country.id} value={country.id}>
@@ -80,7 +97,7 @@ const AddArtistForm = ({ submit }: AddArtistFormProps) => {
                 </p>
                 {error && <p role="alert">{error}</p>}
                 <button type="submit" disabled={countries.length === 0}>
-                    Desa
+                    {currentArtist ? "Desa canvis" : "Desa"}
                 </button>
             </form>
         </>
