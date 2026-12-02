@@ -6,6 +6,7 @@ import Menu from './Components/PageEstructure/menu/Menu'
 import SongManagement from './Pages/Admin/SongManagement'
 import PlaylistManagement from './Pages/Admin/PlaylistManagement'
 import ArtistManagement from './Pages/Admin/ArtistManagement'
+import UserManagement from './Pages/Admin/UserManagement'
 
 // PUNT DE REFLEXIÓ
 
@@ -19,6 +20,7 @@ function App() {
         <Route path="/SongManagement" element={<SongManagement />}></Route>
         <Route path="/PlaylistManagement" element={<PlaylistManagement />}></Route>
         <Route path="/ArtistManagement" element={<ArtistManagement />}></Route>
+        <Route path="/UserManagement" element={<UserManagement />}></Route>
       </Routes>
     </BrowserRouter>
   )

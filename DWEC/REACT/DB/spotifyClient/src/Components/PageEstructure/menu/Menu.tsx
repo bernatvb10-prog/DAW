@@ -7,6 +7,7 @@ const Menu = () => {
             <Link to="/SongManagement">Gestió cançons</Link>
             <Link to="/PlaylistManagement">Gestió llistes de reproducció</Link>
             <Link to="/ArtistManagement">Gestió Artistes</Link>
+            <Link to="/UserManagement">Gestió Users</Link>
         </nav>
     )
 }
