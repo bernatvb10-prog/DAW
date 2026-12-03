@@ -7,6 +7,7 @@ import SongManagement from './Pages/Admin/SongManagement'
 import PlaylistManagement from './Pages/Admin/PlaylistManagement'
 import ArtistManagement from './Pages/Admin/ArtistManagement'
 import UserManagement from './Pages/Admin/UserManagement'
+import HistoryManagement from './Pages/Admin/HistoryManagement'
 
 // PUNT DE REFLEXIÓ
 
@@ -21,6 +22,7 @@ function App() {
         <Route path="/PlaylistManagement" element={<PlaylistManagement />}></Route>
         <Route path="/ArtistManagement" element={<ArtistManagement />}></Route>
         <Route path="/UserManagement" element={<UserManagement />}></Route>
+        <Route path="/HistoryManagement" element={<HistoryManagement />}></Route>
       </Routes>
     </BrowserRouter>
   )
