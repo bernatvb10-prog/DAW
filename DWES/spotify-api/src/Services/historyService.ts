@@ -8,8 +8,31 @@ import sql, { ConnectionPool, IResult } from "mssql";
 import { getConnection } from "../config/database";
 
 
-export function getAllHistories(): HistoryBD[] {
-    return histories;
+export async function getAllHistories(): Promise<{
+    id: string;
+    userEmail: string;
+    trackTitle: string;
+    artist: string;
+    date: Date;
+}[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    const queryText: string = `SELECT h.id, u.email AS userEmail, t.title AS trackTitle,
+        a.name AS artist, h.[date] AS date
+        FROM History h
+        INNER JOIN [User] u ON h.user_id = u.id
+        INNER JOIN Track t ON h.track_id = t.id
+        INNER JOIN Artist a ON t.artist_id = a.id
+        ORDER BY h.[date] DESC`;
+
+    const result: IResult<{
+        id: string;
+        userEmail: string;
+        trackTitle: string;
+        artist: string;
+        date: Date;
+    }> = await request.query(queryText);
+    return result.recordset;
 }
 
 export function getHistoryById(idHistory: string): HistoryBD | undefined {
