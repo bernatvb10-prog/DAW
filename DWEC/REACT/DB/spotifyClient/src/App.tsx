@@ -19,12 +19,13 @@ function App() {
       <Menu />
       <Routes>
         <Route path="/Play" element={<Play />}></Route>
-        <Route path="/SongManagement" element={<SongManagement />}></Route>
-        <Route path="/PlaylistManagement" element={<PlaylistManagement />}></Route>
-        <Route path="/ArtistManagement" element={<ArtistManagement />}></Route>
-        <Route path="/UserManagement" element={<UserManagement />}></Route>
-        <Route path="/HistoryManagement" element={<HistoryManagement />}></Route>
-        <Route path="/Admin" element={<Admin />}></Route>
+        <Route path="/Admin" element={<Admin />}>
+          <Route path="SongManagement" element={<SongManagement />}></Route>
+          <Route path="PlaylistManagement" element={<PlaylistManagement />}></Route>
+          <Route path="ArtistManagement" element={<ArtistManagement />}></Route>
+          <Route path="UserManagement" element={<UserManagement />}></Route>
+          <Route path="HistoryManagement" element={<HistoryManagement />}></Route>
+        </Route>
       </Routes>
     </BrowserRouter>
   )
