@@ -9,6 +9,7 @@ const Menu = () => {
             <Link to="/ArtistManagement">Gestió Artistes</Link>
             <Link to="/UserManagement">Gestió Users</Link>
             <Link to="/HistoryManagement">Gestió Historial</Link>
+            <Link to="/Admin">Admin</Link>
         </nav>
     )
 }
