@@ -6,6 +6,7 @@ const AuthenticatedUser = () => {
             <h1>Usuari Autenticat</h1>
             <nav>
                 <Link to="/AuthenticatedUser/Play">Reproductor</Link>
+                <Link to="/AuthenticatedUser/History">Historial</Link>
             </nav>
             <Outlet />
         </main>
