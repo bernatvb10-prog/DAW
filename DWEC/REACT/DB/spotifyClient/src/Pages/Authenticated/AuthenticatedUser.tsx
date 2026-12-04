@@ -1,5 +1,15 @@
+import { Link, Outlet } from "react-router";
+
 const AuthenticatedUser = () => {
-    return null;
+    return (
+        <main>
+            <h1>Usuari Autenticat</h1>
+            <nav>
+                <Link to="/AuthenticatedUser/Play">Reproductor</Link>
+            </nav>
+            <Outlet />
+        </main>
+    );
 }
 
 export default AuthenticatedUser;

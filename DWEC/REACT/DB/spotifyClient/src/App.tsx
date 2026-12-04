@@ -19,8 +19,9 @@ function App() {
       <Header title="Spotify" user={'Bernat'} />
       <Menu />
       <Routes>
-        <Route path="/Play" element={<Play />}></Route>
-        <Route path="/AuthenticatedUser" element={<AuthenticatedUser />}></Route>
+        <Route path="/AuthenticatedUser" element={<AuthenticatedUser />}>
+          <Route path="Play" element={<Play />}></Route>
+        </Route>
         <Route path="/Admin" element={<Admin />}>
           <Route path="SongManagement" element={<SongManagement />}></Route>
           <Route path="PlaylistManagement" element={<PlaylistManagement />}></Route>
