@@ -35,6 +35,33 @@ export async function getAllHistories(): Promise<{
     return result.recordset;
 }
 
+export async function getHistoriesByUserId(userId: string): Promise<{
+    id: string;
+    trackTitle: string;
+    artist: string;
+    date: Date;
+}[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("userId", sql.UniqueIdentifier, userId);
+
+    const queryText: string = `SELECT h.id, t.title AS trackTitle, a.name AS artist,
+        h.[date] AS date
+        FROM History h
+        INNER JOIN Track t ON h.track_id = t.id
+        INNER JOIN Artist a ON t.artist_id = a.id
+        WHERE h.user_id = @userId
+        ORDER BY h.[date] DESC`;
+
+    const result: IResult<{
+        id: string;
+        trackTitle: string;
+        artist: string;
+        date: Date;
+    }> = await request.query(queryText);
+    return result.recordset;
+}
+
 export function getHistoryById(idHistory: string): HistoryBD | undefined {
     return histories.find((h: HistoryBD) => { return h.id === idHistory });
 }

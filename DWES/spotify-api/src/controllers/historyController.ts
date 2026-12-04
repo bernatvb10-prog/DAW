@@ -2,10 +2,15 @@ import { Response, Request } from "express";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
 import { ErrorService } from "../interfaces/error/errorService";
 import { HistoryBD } from "../interfaces/history/historyBD";
-import { getAllHistories, getHistoryById, createHistory } from "../Services/historyService";
+import { getAllHistories, getHistoriesByUserId, getHistoryById, createHistory } from "../Services/historyService";
 
 export async function getAllHistoriesController(_req: Request, res: Response): Promise<Response> {
     return res.status(200).json(await getAllHistories());
+}
+
+export async function getUserHistoriesController(req: Request, res: Response): Promise<Response> {
+    const histories = await getHistoriesByUserId(req.params.userId as string);
+    return res.status(200).json(histories);
 }
 
 export function getHistoryByIdController(req: Request, res: Response): Response {
