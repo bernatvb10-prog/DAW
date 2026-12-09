@@ -3,6 +3,9 @@ import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playl
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import ListPlaylists from "../../Components/Playlists/ListPlaylists";
 import PlaylistSongs from "../../Components/Playlists/PlaylistSongs";
+import AddPlaylistForm from "../../Components/Playlists/AddPlaylistForm";
+import type { PlaylistCreate } from "../../APIManagement/Playlists/Interfaces/PlaylistCreate";
+import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
 import { ENV } from "../../Config/env";
 import { getUser } from "../../Utils/getUser";
 
@@ -12,6 +15,7 @@ const UserPlaylists = () => {
     const [playlistTracks, setPlaylistTracks] = useState<GETTrack[]>([]);
     const [playlistError, setPlaylistError] = useState<string | null>(null);
     const [loadingPlaylist, setLoadingPlaylist] = useState(false);
+    const [addingPlaylist, setAddingPlaylist] = useState(false);
 
     async function carregarDadesPlaylist() {
         const resposta: Response = await fetch(
@@ -44,6 +48,12 @@ const UserPlaylists = () => {
         }
     }
 
+    async function savePlaylist(playlist: PlaylistCreate) {
+        await PostPlaylist(playlist);
+        await carregarDadesPlaylist();
+        setAddingPlaylist(false);
+    }
+
     useEffect(() => {
         carregarDadesPlaylist();
     }, []);
@@ -67,6 +77,12 @@ const UserPlaylists = () => {
                     />
                 )}
             </aside>
+            {addingPlaylist
+                ? <AddPlaylistForm user={getUser()} submit={savePlaylist} />
+                : <button className="add-song-button" onClick={() => setAddingPlaylist(true)}>
+                    Afegir
+                </button>
+            }
         </main>
     );
 }
