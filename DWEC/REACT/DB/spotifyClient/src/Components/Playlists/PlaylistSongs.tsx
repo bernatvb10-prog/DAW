@@ -6,7 +6,7 @@ interface PlaylistSongsProps {
     tracks: GETTrack[];
     loading: boolean;
     error: string | null;
-    play: (track: GETTrack) => void;
+    play?: (track: GETTrack) => void;
 }
 
 const PlaylistSongs = ({ title, tracks, loading, error, play }: PlaylistSongsProps) => (
