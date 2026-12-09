@@ -11,6 +11,7 @@ import SongCard from "../../Components/Songs/SongCard";
 import type { TrackView } from "../../Components/Songs/Types/TrackView";
 import { ENV } from "../../Config/env";
 import { users } from "../../Data/User";
+import { getUser } from "../../Utils/getUser";
 
 const Play = () => {
 
@@ -142,7 +143,7 @@ const Play = () => {
         setTrack(tr);
 
         const newHistory: AddHistory = {
-            user: "95E30139-D7D4-4BBF-9293-495807DCD9CD",
+            user: getUser(),
             track: tracks[0].id
         }
 
