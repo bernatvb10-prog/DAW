@@ -4,6 +4,7 @@ import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import ListPlaylists from "../../Components/Playlists/ListPlaylists";
 import PlaylistSongs from "../../Components/Playlists/PlaylistSongs";
 import { ENV } from "../../Config/env";
+import { getUser } from "../../Utils/getUser";
 
 const UserPlaylists = () => {
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
@@ -13,7 +14,9 @@ const UserPlaylists = () => {
     const [loadingPlaylist, setLoadingPlaylist] = useState(false);
 
     async function carregarDadesPlaylist() {
-        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/playlists`);
+        const resposta: Response = await fetch(
+            `${ENV.API_BASE_URL}/playlists/user/${getUser()}`
+        );
         const listPlaylist: GETPlaylist[] = await resposta.json() as GETPlaylist[];
         setPlaylists(listPlaylist);
     }

@@ -31,6 +31,21 @@ export async function getAllPlaylists(): Promise<(PlaylistBD & { userEmail: stri
     return result.recordset;
 }
 
+export async function getPlaylistsByUserId(
+    userId: string
+): Promise<(PlaylistBD & { userEmail: string })[]> {
+    const pool: ConnectionPool = await getConnection();
+    const request: sql.Request = pool.request();
+    request.input("user_id", sql.UniqueIdentifier, userId);
+    const queryText: string = `SELECT p.id, p.title, p.user_id AS [user], u.email AS userEmail
+        FROM Playlist p
+        INNER JOIN [User] u ON p.user_id = u.id
+        WHERE p.user_id = @user_id`;
+
+    const result: IResult<PlaylistBD & { userEmail: string }> = await request.query(queryText);
+    return result.recordset;
+}
+
 export async function getPlaylistById(idPlaylist: string): Promise<PlaylistBD | undefined> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();

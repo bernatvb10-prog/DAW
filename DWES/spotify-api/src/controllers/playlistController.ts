@@ -1,5 +1,5 @@
 import { Response, Request } from "express";
-import { createPlaylist, deletePlaylist, getAllPlaylists, getPlaylistById, putPlaylistById } from "../Services/playlistService";
+import { createPlaylist, deletePlaylist, getAllPlaylists, getPlaylistsByUserId, getPlaylistById, putPlaylistById } from "../Services/playlistService";
 import { PlaylistBD } from "../interfaces/playlist/playlistBD";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
 import { ErrorService } from "../interfaces/error/errorService";
@@ -11,6 +11,10 @@ import { TrackBD } from "../interfaces/track/trackBD";
 
 export async function getAllPlaylistsController(_req: Request, res: Response): Promise<Response> {
     return res.status(200).json(await getAllPlaylists());
+}
+
+export async function getUserPlaylistsController(req: Request, res: Response): Promise<Response> {
+    return res.status(200).json(await getPlaylistsByUserId(req.params.userId as string));
 }
 
 export async function getPlaylistByIdController(req: Request, res: Response): Promise<Response> {
