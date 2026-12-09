@@ -40,7 +40,7 @@ const PlaylistManagement = () => {
                     <h2>Llistes de reproducció</h2>
                     {deleteError && <p role="alert">{deleteError}</p>}
                     {playlists.length > 0 ?
-                        <ListPlaylists playlists={playlists} onDelete={deletePlaylist} />
+                        <ListPlaylists playlists={playlists} onDelete={deletePlaylist} showOwner />
                         : <p>No hi ha llistes de reproducció disponibles</p>
                     }
                 </section>
