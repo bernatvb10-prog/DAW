@@ -132,7 +132,7 @@ const Play = () => {
         };
     }
 
-    async function incrementarReproduccions() {
+    async function incrementarReproduccions(trackId: string) {
         const tr = (prev: TrackView): TrackView => {
             return {
                 ...prev,
@@ -144,7 +144,7 @@ const Play = () => {
 
         const newHistory: AddHistory = {
             user: getUser(),
-            track: tracks[0].id
+            track: trackId
         }
 
         const response: Response = await fetch(
@@ -167,6 +167,11 @@ const Play = () => {
     }
 
     function handlePlay(trackToPlay?: GETTrack) {
+        const selectedTrack = trackToPlay ?? track;
+        if (!selectedTrack.id) {
+            return;
+        }
+
         if (trackToPlay) {
             setTrack((prev) => ({
                 ...trackToPlay,
@@ -177,7 +182,7 @@ const Play = () => {
             }));
         }
 
-        incrementarReproduccions();
+        incrementarReproduccions(selectedTrack.id);
         setPlayingTrackTitle(trackToPlay?.title ?? track.title);
     }
 
