@@ -20,12 +20,14 @@ async function userExists(userId: string): Promise<boolean> {
     return result.recordset.length > 0;
 }
 
-export async function getAllPlaylists(): Promise<PlaylistBD[]> {
+export async function getAllPlaylists(): Promise<(PlaylistBD & { userEmail: string })[]> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `SELECT id, title, user_id AS [user] FROM Playlist`;
+    const queryText: string = `SELECT p.id, p.title, p.user_id AS [user], u.email AS userEmail
+        FROM Playlist p
+        INNER JOIN [User] u ON p.user_id = u.id`;
 
-    const result: IResult<PlaylistBD> = await request.query(queryText);
+    const result: IResult<PlaylistBD & { userEmail: string }> = await request.query(queryText);
     return result.recordset;
 }
 
