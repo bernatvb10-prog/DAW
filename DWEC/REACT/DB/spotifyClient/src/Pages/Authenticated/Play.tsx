@@ -1,10 +1,7 @@
 import { useState, useEffect } from "react";
 import type { AddHistory } from "../../APIManagement/History/Interfaces/HistoryCreate";
 import type { AddLike, TrackLikeSummary, TrackLikeTotal } from "../../APIManagement/Likes/Interfaces/LikeCreate";
-import type { GETPlaylist } from "../../APIManagement/Playlists/Interfaces/Playlist";
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
-import ListPlaylists from "../../Components/Playlists/ListPlaylists";
-import PlaylistSongs from "../../Components/Playlists/PlaylistSongs";
 import Reproduint from "../../Components/Reproduint/Reproduint";
 import ListSongs from "../../Components/Songs/ListSongs";
 import SongCard from "../../Components/Songs/SongCard";
@@ -16,11 +13,6 @@ import { getUser } from "../../Utils/getUser";
 const Play = () => {
 
     const [tracks, setTracks] = useState<GETTrack[]>([]);
-    const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
-    const [selectedPlaylist, setSelectedPlaylist] = useState<GETPlaylist | null>(null);
-    const [playlistTracks, setPlaylistTracks] = useState<GETTrack[]>([]);
-    const [playlistError, setPlaylistError] = useState<string | null>(null);
-    const [loadingPlaylist, setLoadingPlaylist] = useState(false);
     const [randomUser] = useState(() => users[Math.floor(Math.random() * users.length)]);
     const [track, setTrack] = useState<TrackView>(getRandomTrack);
     const [playingTrackTitle, setPlayingTrackTitle] = useState<string | null>(null);
@@ -34,39 +26,9 @@ const Play = () => {
         setTracks(listTrack)
     }
 
-    async function carregarDadesPlaylist() {
-        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/playlists`);
-        const listPlaylist: GETPlaylist[] = await resposta.json() as GETPlaylist[];
-        setPlaylists(listPlaylist);
-    }
-
-    async function seleccionarPlaylist(playlist: GETPlaylist) {
-        setPlaylistError(null);
-        setSelectedPlaylist(playlist);
-        setPlaylistTracks([]);
-        setLoadingPlaylist(true);
-
-        try {
-            const resposta: Response = await fetch(
-                `${ENV.API_BASE_URL}/playlists/${playlist.id}/tracks`
-            );
-            if (!resposta.ok) {
-                throw new Error(`Error carregant la playlist (${resposta.status})`);
-            }
-
-            const listTrack: GETTrack[] = await resposta.json() as GETTrack[];
-            setPlaylistTracks(listTrack);
-        } catch (error) {
-            setPlaylistError(error instanceof Error ? error.message : "Error carregant la playlist");
-        } finally {
-            setLoadingPlaylist(false);
-        }
-    }
-
     useEffect(
         () => {
             carregarDadesTrack();
-            carregarDadesPlaylist();
         }, []);
 
     useEffect(() => {
@@ -267,23 +229,6 @@ const Play = () => {
                                 : <p>No hi ha cançons disponibles</p>
                         }
                     </section>
-                    <section className="list-panel">
-                        <h2>Llistes de reproducció</h2>
-                        {
-                            playlists.length > 0 ?
-                                <ListPlaylists playlists={playlists} onSelect={seleccionarPlaylist} />
-                                : <p>No hi ha llistes de reproducció disponibles</p>
-                        }
-                    </section>
-                    {selectedPlaylist && (
-                        <PlaylistSongs
-                            title={selectedPlaylist.title}
-                            tracks={playlistTracks}
-                            loading={loadingPlaylist}
-                            error={playlistError}
-                            play={handlePlay}
-                        />
-                    )}
                 </aside>
 
                 <section>
