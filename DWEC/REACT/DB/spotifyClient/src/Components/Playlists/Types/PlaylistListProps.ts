@@ -4,4 +4,5 @@ export interface PlaylistListProps {
     playlists: GETPlaylist[];
     onSelect?: (playlist: GETPlaylist) => void;
     onDelete?: (playlist: GETPlaylist) => void;
+    showOwner?: boolean;
 }
