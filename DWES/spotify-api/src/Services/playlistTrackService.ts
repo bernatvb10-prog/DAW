@@ -5,7 +5,6 @@ import { CreateSuccessService } from "../interfaces/error/createSucessService";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
 import { ErrorService } from "../interfaces/error/errorService";
 import { PlaylistTrack } from "../interfaces/playlistTrack/playlistTrack";
-import { PlaylistTrackBD } from "../interfaces/playlistTrack/playlistTrackBD";
 import { TrackBD } from "../interfaces/track/trackBD";
 import { isValidPlaylistTrack } from "../validators/playlistTrack.validator";
 
@@ -37,7 +36,7 @@ export async function getTracksByPlaylistId(idPlaylist: string): Promise<TrackBD
 
 export async function createPlaylistTrack(
     playlistTrack: PlaylistTrack
-): Promise<CreateSuccessService<PlaylistTrackBD> | ErrorService> {
+): Promise<CreateSuccessService<PlaylistTrack> | ErrorService> {
     if (!isValidPlaylistTrack(playlistTrack)) {
         return { success: false, code: 400, message: "Invalid data" };
     }
@@ -49,14 +48,30 @@ export async function createPlaylistTrack(
 
     const validationQuery: string = `SELECT
             CAST(CASE WHEN EXISTS(SELECT 1 FROM Playlist WHERE id = @playlist_id) THEN 1 ELSE 0 END AS bit) AS playlistExists,
-            CAST(CASE WHEN EXISTS(SELECT 1 FROM Track WHERE id = @track_id) THEN 1 ELSE 0 END AS bit) AS trackExists`;
-    const validationResult: IResult<{ playlistExists: boolean; trackExists: boolean }> =
+            CAST(CASE WHEN EXISTS(SELECT 1 FROM Track WHERE id = @track_id) THEN 1 ELSE 0 END AS bit) AS trackExists,
+            CAST(CASE WHEN EXISTS(
+                SELECT 1 FROM PlaylistTracks
+                WHERE playlist_id = @playlist_id AND track_id = @track_id
+            ) THEN 1 ELSE 0 END AS bit) AS relationExists`;
+    const validationResult: IResult<{
+        playlistExists: boolean;
+        trackExists: boolean;
+        relationExists: boolean;
+    }> =
         await validationRequest.query(validationQuery);
-    const relations: { playlistExists: boolean; trackExists: boolean } | undefined =
+    const relations: {
+        playlistExists: boolean;
+        trackExists: boolean;
+        relationExists: boolean;
+    } | undefined =
         validationResult.recordset[0];
 
     if (!relations?.playlistExists || !relations.trackExists) {
         return { success: false, code: 400, message: "Invalid data" };
+    }
+
+    if (relations.relationExists) {
+        return { success: false, code: 409, message: "Track already exists in playlist" };
     }
 
     const request: sql.Request = pool.request();
@@ -64,11 +79,10 @@ export async function createPlaylistTrack(
     request.input("track_id", sql.UniqueIdentifier, playlistTrack.track);
 
     const queryText: string = `INSERT INTO PlaylistTracks(playlist_id, track_id)
-        OUTPUT INSERTED.id, INSERTED.playlist_id AS playlist, INSERTED.track_id AS track
         VALUES(@playlist_id, @track_id)`;
-    const result: IResult<PlaylistTrackBD> = await request.query(queryText);
+    await request.query(queryText);
 
-    return { success: true, code: 201, data: result.recordset[0] };
+    return { success: true, code: 201, data: playlistTrack };
 }
 
 export async function deletePlaylistTrack(

@@ -1,13 +1,13 @@
 import { Response, Request } from "express";
 import { CreateSuccessService } from "../interfaces/error/createSucessService";
-import { PlaylistTrackBD } from "../interfaces/playlistTrack/playlistTrackBD";
+import { PlaylistTrack } from "../interfaces/playlistTrack/playlistTrack";
 import { ErrorService } from "../interfaces/error/errorService";
 import { createPlaylistTrack, deletePlaylistTrack } from "../Services/playlistTrackService";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccessService";
 
 
 export async function postPlaylistTrackController(req: Request, res: Response): Promise<Response> {
-    const result: CreateSuccessService<PlaylistTrackBD> | ErrorService = await createPlaylistTrack(req.body);
+    const result: CreateSuccessService<PlaylistTrack> | ErrorService = await createPlaylistTrack(req.body);
 
     if (!result.success) {
         const errorResult = result as ErrorService;
