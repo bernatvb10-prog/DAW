@@ -12,6 +12,7 @@ import Admin from './Pages/Admin/Admin'
 import AuthenticatedUser from './Pages/Authenticated/AuthenticatedUser'
 import UserHistory from './Pages/Authenticated/UserHistory'
 import UserPlaylists from './Pages/Authenticated/UserPlaylists'
+import AddTrackToPlaylist from './Pages/Authenticated/AddTrackToPlaylist'
 
 // PUNT DE REFLEXIÓ
 
@@ -23,6 +24,7 @@ function App() {
       <Routes>
         <Route path="/AuthenticatedUser" element={<AuthenticatedUser />}>
           <Route path="Play" element={<Play />}></Route>
+          <Route path="AddToPlaylist/:trackId" element={<AddTrackToPlaylist />}></Route>
           <Route path="History" element={<UserHistory />}></Route>
           <Route path="Playlist" element={<UserPlaylists />}></Route>
         </Route>
