@@ -1,34 +1,479 @@
+header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 1.5rem;
+  width: min(1400px, calc(100% - 3rem));
+  margin: 1.2rem auto 0;
+  padding: 1.05rem clamp(1.1rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid rgba(222, 255, 235, 0.11);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 4% 0%, rgba(30, 215, 96, 0.14), transparent 58%),
+    linear-gradient(120deg, rgba(20, 31, 26, 0.94), rgba(11, 18, 15, 0.86));
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.28), inset 0 1px rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(20px);
+  animation: enter 500ms ease both;
+}
+
+header::after {
+  position: absolute;
+  top: -5rem;
+  right: 12%;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: rgba(30, 215, 96, 0.12);
+  filter: blur(55px);
+  content: "";
+  pointer-events: none;
+  animation: glow 7s ease-in-out infinite;
+}
+
+header > h1 {
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: #f2fff6;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 850;
+  letter-spacing: -0.07em;
+}
+
+header > h1::after {
+  margin-left: 0.22em;
+  color: var(--color-accent);
+  content: ".";
+}
+
+header > p {
+  z-index: 1;
+  margin: 0;
+  font-size: 0.83rem;
+}
+
+header > p:first-of-type {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+header > p:nth-of-type(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+header > p:nth-of-type(3) {
+  grid-column: 2;
+  grid-row: 2;
+  text-align: right;
+}
+
+header button {
+  min-height: 2.2rem;
+  padding: 0.5rem 0.85rem;
+  border-color: rgba(213, 255, 229, 0.13);
+  color: #dce9e0;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: none;
+  font-size: 0.78rem;
+}
+
+header button:hover:not(:disabled) {
+  border-color: rgba(105, 243, 148, 0.4);
+  color: white;
+  background: rgba(105, 243, 148, 0.1);
+  box-shadow: 0 0 24px rgba(30, 215, 96, 0.12);
+}
+
+#root > nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: 1.1rem auto 0;
+  padding: 0.42rem;
+  overflow-x: auto;
+  border: 1px solid rgba(226, 255, 237, 0.09);
+  border-radius: 999px;
+  background: rgba(16, 24, 20, 0.78);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(16px);
+}
+
+#root > nav a,
+main > nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.62rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #b6c4bb;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+#root > nav a:hover,
+main > nav a:hover {
+  transform: translateY(-1px);
+  border-color: rgba(105, 243, 148, 0.14);
+  color: #f4fff7;
+  background: rgba(105, 243, 148, 0.08);
+  text-decoration: none;
+}
+
+main {
+  width: min(1400px, calc(100% - 3rem));
+  margin: 2.1rem auto 4rem;
+  animation: enter 480ms ease both;
+}
+
+main > h1 {
+  margin-bottom: 1.25rem;
+}
+
+main > h2 {
+  margin-bottom: 1rem;
+}
+
+main > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.6rem;
+  padding: 0.42rem;
+  border: 1px solid rgba(226, 255, 237, 0.09);
+  border-radius: 17px;
+  background: rgba(16, 24, 20, 0.75);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.18);
+}
+
+main > nav a {
+  padding-inline: 0.9rem;
+}
+
 .lists-panel {
-  position: static;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  max-width: calc(100vw - 2rem);
+  align-items: stretch;
+  gap: 1.2rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .play-lists-panel {
-  margin-top: 1rem;
+  margin-top: 0;
 }
 
 .list-panel {
+  position: relative;
   box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
-  border: 1px solid black;
-  padding: 3px;
+  padding: clamp(1rem, 2vw, 1.45rem);
   overflow-x: auto;
+  border: 1px solid rgba(222, 255, 235, 0.1);
+  border-radius: 20px;
+  background:
+    linear-gradient(145deg, rgba(22, 32, 27, 0.94), rgba(13, 20, 17, 0.9));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(16px);
+  transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.list-panel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(105, 243, 148, 0.19);
+  box-shadow: 0 26px 72px rgba(0, 0, 0, 0.27), 0 0 36px rgba(30, 215, 96, 0.035);
+}
+
+.list-panel h2 {
+  margin-bottom: 0.5rem;
+}
+
+.list-panel > p:last-child {
+  margin-bottom: 0;
+}
+
+.list-panel tbody tr {
+  animation: enter 380ms ease both;
+}
+
+.list-panel tbody tr:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.list-panel tbody tr:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.list-panel tbody tr:nth-child(4) {
+  animation-delay: 105ms;
 }
 
 .add-song-button {
   margin-top: 1rem;
 }
 
-a {
-  display: block;
+main > a:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-weight: 700;
 }
 
-@media (max-width: 640px) {
-  .lists-panel {
-    margin: 1rem;
+main:has(> .play-lists-panel ~ section) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  align-items: start;
+  gap: 1.1rem 1.35rem;
+}
+
+main:has(> .play-lists-panel ~ section) > .play-lists-panel {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type,
+main:has(> .play-lists-panel ~ section) > section:last-of-type {
+  position: relative;
+  min-width: 0;
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+  overflow: hidden;
+  border: 1px solid rgba(222, 255, 235, 0.1);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(30, 215, 96, 0.1), transparent 58%),
+    linear-gradient(145deg, rgba(22, 32, 27, 0.94), rgba(13, 20, 17, 0.9));
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.23), inset 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px);
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type h1 {
+  margin-bottom: 0.65rem;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type p {
+  margin-bottom: 0.65rem;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type p:nth-of-type(2) {
+  color: #d3e2d8;
+  font-size: 0.92rem;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type p:nth-of-type(3) {
+  margin-top: 1.2rem;
+  color: var(--color-accent-bright);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type p:has(button) {
+  display: inline-block;
+  margin: 0.45rem 0.3rem 0 0;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type button:not(:has(img)) {
+  min-width: 6rem;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type button:has(img) {
+  display: inline-grid;
+  width: 2.8rem;
+  min-width: 2.8rem;
+  min-height: 2.8rem;
+  padding: 0.65rem;
+  place-items: center;
+}
+
+main:has(> .play-lists-panel ~ section) > section:first-of-type button img {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+}
+
+main:has(> .play-lists-panel ~ section) > p {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+}
+
+main:has(> .play-lists-panel ~ section) > p button {
+  border-color: rgba(105, 243, 148, 0.25);
+  color: #dbffe5;
+  background: rgba(105, 243, 148, 0.08);
+  box-shadow: none;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type h1 {
+  margin-bottom: 1rem;
+  color: var(--color-accent-bright);
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type div span {
+  margin-right: auto;
+  color: #dce9e0;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type div button {
+  width: 2.4rem;
+  min-height: 2.4rem;
+  padding: 0;
+  color: var(--color-accent-bright);
+  background: rgba(105, 243, 148, 0.08);
+  box-shadow: none;
+}
+
+main:has(> .play-lists-panel ~ section) > section:last-of-type p {
+  margin: 0.9rem 0 0;
+  color: #f1f8f3;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  main:has(> .play-lists-panel ~ section) {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  header,
+  main {
+    width: calc(100% - 1.25rem);
+  }
+
+  header {
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  header > p {
+    font-size: 0.73rem;
+  }
+
+  header button {
+    min-height: 2rem;
+    padding-inline: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  #root > nav {
+    justify-content: flex-start;
+    width: calc(100% - 1.25rem);
+    max-width: none;
+    margin-top: 0.75rem;
+    border-radius: 15px;
+  }
+
+  #root > nav a {
+    min-height: 2.35rem;
+    padding-inline: 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  main {
+    margin-top: 1.35rem;
+  }
+
+  main > nav {
+    width: 100%;
+    border-radius: 15px;
+  }
+
+  main > nav a {
+    flex: 1 1 auto;
+  }
+
+  main:has(> .play-lists-panel ~ section) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main:has(> .play-lists-panel ~ section) > .play-lists-panel,
+  main:has(> .play-lists-panel ~ section) > section,
+  main:has(> .play-lists-panel ~ section) > p {
+    width: 100%;
+  }
+
+  .list-panel {
+    padding: 1rem;
+    border-radius: 17px;
+  }
+
+  table {
+    min-width: 430px;
+  }
+
+  td {
+    padding: 0.72rem;
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 420px) {
+  header {
+    grid-template-columns: 1fr;
+  }
+
+  header > h1,
+  header > p:first-of-type,
+  header > p:nth-of-type(2),
+  header > p:nth-of-type(3) {
+    grid-column: 1;
+  }
+
+  header > h1 {
+    grid-row: 1;
+  }
+
+  header > p:first-of-type {
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  header > p:nth-of-type(2) {
+    grid-row: 3;
+  }
+
+  header > p:nth-of-type(3) {
+    grid-row: 4;
+    text-align: left;
   }
 }
