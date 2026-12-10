@@ -61,6 +61,10 @@ const UserPlaylists = () => {
         try {
             await DeletePlaylist(playlist.id);
             await carregarDadesPlaylist();
+            if (selectedPlaylist?.id === playlist.id) {
+                setSelectedPlaylist(null);
+                setPlaylistTracks([]);
+            }
         } catch (error) {
             setDeleteError(
                 error instanceof Error
