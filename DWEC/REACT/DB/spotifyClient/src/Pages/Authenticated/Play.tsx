@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import type { AddHistory } from "../../APIManagement/History/Interfaces/HistoryCreate";
 import type { AddLike, TrackLikeSummary, TrackLikeTotal } from "../../APIManagement/Likes/Interfaces/LikeCreate";
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
@@ -11,6 +12,7 @@ import { users } from "../../Data/User";
 import { getUser } from "../../Utils/getUser";
 
 const Play = () => {
+    const navigate = useNavigate();
 
     const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [randomUser] = useState(() => users[Math.floor(Math.random() * users.length)]);
@@ -223,7 +225,13 @@ const Play = () => {
                             tracks.length > 0 ?
                                 <table>
                                     <tbody>
-                                        <ListSongs tracks={tracks} play={handlePlay} />
+                                        <ListSongs
+                                            tracks={tracks}
+                                            play={handlePlay}
+                                            addToPlaylist={(selectedTrack) => {
+                                                navigate(`/AuthenticatedUser/AddToPlaylist/${selectedTrack.id}`);
+                                            }}
+                                        />
                                     </tbody>
                                 </table>
                                 : <p>No hi ha cançons disponibles</p>

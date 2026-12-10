@@ -23,6 +23,7 @@ const SongRow = (props: SongRowProps) => {
             <td>{props.artist}</td>
             <td>{formatDuration(props.duration)}</td>
             {props.play && <td><button type="button" onClick={props.play}>Play</button></td>}
+            {props.addToPlaylist && <td><button type="button" onClick={props.addToPlaylist}>Afegir a playlist</button></td>}
             {props.edit && <td><button type="button" onClick={editar}>Edit</button></td>}
             {props.delete && <td><button type="button" onClick={props.delete}>Delete</button></td>}
         </tr>

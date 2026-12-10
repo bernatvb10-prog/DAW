@@ -7,6 +7,7 @@ export interface SongRowProps{
     artist_id: string;
     duration: number;
     play?: () => void;
+    addToPlaylist?: () => void;
     edit?: (t: Track) => void;
     delete?: () => void;
 }
