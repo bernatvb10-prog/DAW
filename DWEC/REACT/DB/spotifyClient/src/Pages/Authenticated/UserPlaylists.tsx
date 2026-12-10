@@ -5,6 +5,7 @@ import ListPlaylists from "../../Components/Playlists/ListPlaylists";
 import PlaylistSongs from "../../Components/Playlists/PlaylistSongs";
 import AddPlaylistForm from "../../Components/Playlists/AddPlaylistForm";
 import type { PlaylistCreate } from "../../APIManagement/Playlists/Interfaces/PlaylistCreate";
+import { DeletePlaylist } from "../../APIManagement/Playlists/DeletePlaylist";
 import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
 import { ENV } from "../../Config/env";
 import { getUser } from "../../Utils/getUser";
@@ -16,6 +17,7 @@ const UserPlaylists = () => {
     const [playlistError, setPlaylistError] = useState<string | null>(null);
     const [loadingPlaylist, setLoadingPlaylist] = useState(false);
     const [addingPlaylist, setAddingPlaylist] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     async function carregarDadesPlaylist() {
         const resposta: Response = await fetch(
@@ -54,6 +56,20 @@ const UserPlaylists = () => {
         setAddingPlaylist(false);
     }
 
+    async function deletePlaylist(playlist: GETPlaylist) {
+        setDeleteError(null);
+        try {
+            await DeletePlaylist(playlist.id);
+            await carregarDadesPlaylist();
+        } catch (error) {
+            setDeleteError(
+                error instanceof Error
+                    ? `No s'ha pogut eliminar la playlist: ${error.message}`
+                    : "No s'ha pogut eliminar la playlist"
+            );
+        }
+    }
+
     useEffect(() => {
         carregarDadesPlaylist();
     }, []);
@@ -63,8 +79,13 @@ const UserPlaylists = () => {
             <aside className="lists-panel play-lists-panel">
                 <section className="list-panel">
                     <h2>Llistes de reproducció</h2>
+                    {deleteError && <p role="alert">{deleteError}</p>}
                     {playlists.length > 0 ?
-                        <ListPlaylists playlists={playlists} onSelect={seleccionarPlaylist} />
+                        <ListPlaylists
+                            playlists={playlists}
+                            onSelect={seleccionarPlaylist}
+                            onDelete={deletePlaylist}
+                        />
                         : <p>No hi ha llistes de reproducció disponibles</p>
                     }
                 </section>
