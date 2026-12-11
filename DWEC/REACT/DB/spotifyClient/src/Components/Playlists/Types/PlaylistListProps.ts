@@ -3,6 +3,7 @@ import type { GETPlaylist } from "../../../APIManagement/Playlists/Interfaces/Pl
 export interface PlaylistListProps {
     playlists: GETPlaylist[];
     onSelect?: (playlist: GETPlaylist) => void;
+    onEdit?: (playlist: GETPlaylist) => void;
     onDelete?: (playlist: GETPlaylist) => void;
     showOwner?: boolean;
 }
