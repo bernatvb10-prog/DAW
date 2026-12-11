@@ -86,13 +86,16 @@ export async function createPlaylistTrack(
 }
 
 export async function deletePlaylistTrack(
-    idPlaylistTrack: string
+    idPlaylist: string,
+    idTrack: string
 ): Promise<DeleteSuccessService | ErrorService> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    request.input("id", sql.UniqueIdentifier, idPlaylistTrack);
+    request.input("playlist_id", sql.UniqueIdentifier, idPlaylist);
+    request.input("track_id", sql.UniqueIdentifier, idTrack);
 
-    const queryText: string = `DELETE FROM PlaylistTracks WHERE id = @id`;
+    const queryText: string = `DELETE FROM PlaylistTracks
+        WHERE playlist_id = @playlist_id AND track_id = @track_id`;
     const result: IResult<number> = await request.query(queryText);
 
     if (result.rowsAffected[0] === 0) {
