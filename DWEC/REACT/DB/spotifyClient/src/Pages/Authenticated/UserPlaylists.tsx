@@ -6,6 +6,7 @@ import PlaylistSongs from "../../Components/Playlists/PlaylistSongs";
 import AddPlaylistForm from "../../Components/Playlists/AddPlaylistForm";
 import type { PlaylistCreate } from "../../APIManagement/Playlists/Interfaces/PlaylistCreate";
 import { DeletePlaylist } from "../../APIManagement/Playlists/DeletePlaylist";
+import { DeletePlaylistTrack } from "../../APIManagement/Playlists/DeletePlaylistTrack";
 import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
 import { PutPlaylist } from "../../APIManagement/Playlists/PutPlaylist";
 import { ENV } from "../../Config/env";
@@ -94,6 +95,24 @@ const UserPlaylists = () => {
         }
     }
 
+    async function deleteTrack(track: GETTrack) {
+        if (!selectedPlaylist) {
+            return;
+        }
+
+        setPlaylistError(null);
+        try {
+            await DeletePlaylistTrack(selectedPlaylist.id, track.id);
+            await seleccionarPlaylist(selectedPlaylist);
+        } catch (error) {
+            setPlaylistError(
+                error instanceof Error
+                    ? `No s'ha pogut treure la cançó: ${error.message}`
+                    : "No s'ha pogut treure la cançó de la playlist"
+            );
+        }
+    }
+
     useEffect(() => {
         carregarDadesPlaylist();
     }, []);
@@ -120,6 +139,7 @@ const UserPlaylists = () => {
                         tracks={playlistTracks}
                         loading={loadingPlaylist}
                         error={playlistError}
+                        onDelete={deleteTrack}
                     />
                 )}
             </aside>
