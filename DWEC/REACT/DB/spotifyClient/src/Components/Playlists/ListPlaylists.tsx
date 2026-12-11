@@ -1,6 +1,6 @@
 import type { PlaylistListProps } from "./Types/PlaylistListProps";
 
-const ListPlaylists = ({ playlists, onSelect, onDelete, showOwner }: PlaylistListProps) => (
+const ListPlaylists = ({ playlists, onSelect, onEdit, onDelete, showOwner }: PlaylistListProps) => (
     <table>
         <tbody>
             {playlists.map((playlist) => (
@@ -11,6 +11,13 @@ const ListPlaylists = ({ playlists, onSelect, onDelete, showOwner }: PlaylistLis
                         <td>
                             <button type="button" onClick={() => onSelect(playlist)}>
                                 Select
+                            </button>
+                        </td>
+                    )}
+                    {onEdit && (
+                        <td>
+                            <button type="button" onClick={() => onEdit(playlist)}>
+                                Edit
                             </button>
                         </td>
                     )}
