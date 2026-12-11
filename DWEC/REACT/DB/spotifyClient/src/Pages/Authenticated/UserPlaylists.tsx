@@ -7,6 +7,7 @@ import AddPlaylistForm from "../../Components/Playlists/AddPlaylistForm";
 import type { PlaylistCreate } from "../../APIManagement/Playlists/Interfaces/PlaylistCreate";
 import { DeletePlaylist } from "../../APIManagement/Playlists/DeletePlaylist";
 import { PostPlaylist } from "../../APIManagement/Playlists/PostPlaylist";
+import { PutPlaylist } from "../../APIManagement/Playlists/PutPlaylist";
 import { ENV } from "../../Config/env";
 import { getUser } from "../../Utils/getUser";
 
@@ -17,6 +18,7 @@ const UserPlaylists = () => {
     const [playlistError, setPlaylistError] = useState<string | null>(null);
     const [loadingPlaylist, setLoadingPlaylist] = useState(false);
     const [addingPlaylist, setAddingPlaylist] = useState(false);
+    const [editingPlaylist, setEditingPlaylist] = useState<GETPlaylist | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
 
     async function carregarDadesPlaylist() {
@@ -56,6 +58,24 @@ const UserPlaylists = () => {
         setAddingPlaylist(false);
     }
 
+    function editPlaylist(playlist: GETPlaylist) {
+        setAddingPlaylist(false);
+        setEditingPlaylist(playlist);
+    }
+
+    async function updatePlaylist(playlist: PlaylistCreate) {
+        if (!editingPlaylist) {
+            return;
+        }
+
+        await PutPlaylist(playlist, editingPlaylist.id);
+        await carregarDadesPlaylist();
+        if (selectedPlaylist?.id === editingPlaylist.id) {
+            setSelectedPlaylist({ ...selectedPlaylist, title: playlist.title });
+        }
+        setEditingPlaylist(null);
+    }
+
     async function deletePlaylist(playlist: GETPlaylist) {
         setDeleteError(null);
         try {
@@ -88,6 +108,7 @@ const UserPlaylists = () => {
                         <ListPlaylists
                             playlists={playlists}
                             onSelect={seleccionarPlaylist}
+                            onEdit={editPlaylist}
                             onDelete={deletePlaylist}
                         />
                         : <p>No hi ha llistes de reproducció disponibles</p>
@@ -102,12 +123,20 @@ const UserPlaylists = () => {
                     />
                 )}
             </aside>
-            {addingPlaylist
-                ? <AddPlaylistForm user={getUser()} submit={savePlaylist} />
-                : <button className="add-song-button" onClick={() => setAddingPlaylist(true)}>
+            {editingPlaylist ? (
+                <AddPlaylistForm
+                    key={editingPlaylist.id}
+                    user={getUser()}
+                    playlist={editingPlaylist}
+                    submit={updatePlaylist}
+                />
+            ) : addingPlaylist ? (
+                <AddPlaylistForm user={getUser()} submit={savePlaylist} />
+            ) : (
+                <button className="add-song-button" onClick={() => setAddingPlaylist(true)}>
                     Afegir
                 </button>
-            }
+            )}
         </main>
     );
 }
