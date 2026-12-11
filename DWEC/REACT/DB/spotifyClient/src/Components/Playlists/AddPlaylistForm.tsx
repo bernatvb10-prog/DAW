@@ -2,7 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import type { PlaylistCreate } from "../../APIManagement/Playlists/Interfaces/PlaylistCreate";
 import type { AddPlaylistFormProps } from "./Types/AddPlaylistFormProps";
 
-const AddPlaylistForm = ({ user, submit }: AddPlaylistFormProps) => {
+const AddPlaylistForm = ({ user, playlist, submit }: AddPlaylistFormProps) => {
     const [error, setError] = useState<string | null>(null);
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -20,19 +20,19 @@ const AddPlaylistForm = ({ user, submit }: AddPlaylistFormProps) => {
             setError(
                 submitError instanceof Error
                     ? submitError.message
-                    : "Error creant la playlist"
+                    : "Error desant la playlist"
             );
         }
     }
 
     return (
         <>
-            <h2>Afegir playlist</h2>
+            <h2>{playlist ? "Editar playlist" : "Afegir playlist"}</h2>
             <form onSubmit={handleSubmit}>
                 <p>
                     <label>
                         Títol:
-                        <input type="text" name="title" required />
+                        <input type="text" name="title" defaultValue={playlist?.title} required />
                     </label>
                 </p>
                 {error && <p role="alert">{error}</p>}
