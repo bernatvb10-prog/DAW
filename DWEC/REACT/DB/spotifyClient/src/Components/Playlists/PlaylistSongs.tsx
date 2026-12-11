@@ -7,6 +7,7 @@ interface PlaylistSongsProps {
     loading: boolean;
     error: string | null;
     play?: (track: GETTrack) => void;
+    onDelete?: (track: GETTrack) => void;
 }
 
 const PlaylistSongs = ({ title, tracks, loading, error, play }: PlaylistSongsProps) => (
