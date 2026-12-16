@@ -25,7 +25,7 @@ export async function getTrackById(idTrack: string): Promise<SelectSuccessServic
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Select t.*, a.name as artist from Track t inner join artist a on t.artist_id=a.id Where Track.id = @id`;
+    const queryText: string = `Select t.*, a.name as artist from Track t inner join artist a on t.artist_id=a.id Where t.id = @id`;
     request.input("id", sql.UniqueIdentifier, idTrack);
 
     const result: IResult<TrackBD> = await request.query(queryText);
@@ -82,7 +82,7 @@ export async function updateTrack(track: Track, idTrack: string): Promise<Update
 
     const queryText: string = `UPDATE TRACK SET
         title=@title,artist_id=@artist_id,duration=@duration
-        where track.id=@id
+        where id=@id
     `;
 
     request.input("title", sql.NVarChar, title);
@@ -108,7 +108,7 @@ export async function deleteTrack(idTrack: string): Promise<DeleteSuccessService
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Delete from Track Where Track.id = @id`;
+    const queryText: string = `Delete from Track Where id = @id`;
     request.input("id", sql.UniqueIdentifier, idTrack);
 
     const result: IResult<TrackBD> = await request.query(queryText);
